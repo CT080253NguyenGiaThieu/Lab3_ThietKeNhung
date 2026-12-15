@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>LED Signage Studio | IoT Command</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    /* Login Gate */
+    .auth-wrap {
+      min-height: calc(100vh - 110px);
+      display: grid;
+      place-items: center;
+      padding: 20px 0;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--panel);
+      border: 1px solid var(--line-strong);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--lime), transparent);
+    }
+
+    .auth-err {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--coral-glow);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+    }
+
+    .demo-accounts {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .demo-chips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .demo-chip {
+      background: var(--raised);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 6px;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.18s var(--ease);
+    }
+
+    .demo-chip:hover {
+      border-color: var(--lime-border);
+      background: var(--lime-glow);
+    }
+
+    .demo-chip strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--lime);
+    }
+
+    .demo-chip span {
+      display: block;
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* User Profile Sidebar Box */
+    .user-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .user-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--lime-glow);
+      border: 1px solid var(--lime-border);
+      color: var(--lime);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+
+    /* LED Boards Grid */
+    .boards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .board-card {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Realistic Hardware Dot-Matrix LED Simulator */
+    .led-housing {
+      position: relative;
+      background: #05070A;
+      border: 2px solid #1E2733;
+      border-radius: 12px;
+      padding: 10px;
+      box-shadow: inset 0 4px 18px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255,255,255,0.04);
+    }
+
+    .led-bezel-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--faint);
+      letter-spacing: 0.08em;
+    }
+
+    .led-screen {
+      position: relative;
+      height: 62px;
+      border-radius: 7px;
+      background: #07090D;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #141A22;
+    }
+
+    /* Subtle dot-matrix pixel grid overlay */
+    .led-screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(0, 0, 0, 0.72) 1px, transparent 1px);
+      background-size: 4px 4px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .led-text {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 25px;
+      letter-spacing: 0.14em;
+      white-space: nowrap;
+      text-transform: uppercase;
+      color: #FF3B30;
+      text-shadow: 0 0 10px rgba(255, 59, 48, 0.85), 0 0 22px rgba(255, 59, 48, 0.4);
+      padding: 0 16px;
+      z-index: 1;
+      will-change: transform, opacity;
+    }
+
+    .led-screen.is-off .led-text {
+      color: #201315 !important;
+      text-shadow: none !important;
+      animation: none !important;
+      opacity: 0.45 !important;
+    }
+
+    .led-text.ef-SCROLL {
+      animation: ledScrollLeft var(--led-dur, 7s) linear infinite;
+    }
+
+    .led-text.ef-SCROLL_RIGHT {
+      animation: ledScrollRight var(--led-dur, 7s) linear infinite;
+    }
+
+    .led-text.ef-BLINK {
+      animation: ledBlink var(--led-blink, 1s) steps(2, start) infinite;
+    }
+
+    .led-text.ef-PRINT {
+      animation: none;
+    }
+
+    @keyframes ledScrollLeft {
+      0% { transform: translateX(105%); }
+      100% { transform: translateX(-105%); }
+    }
+
+    @keyframes ledScrollRight {
+      0% { transform: translateX(-105%); }
+      100% { transform: translateX(105%); }
+    }
+
+    @keyframes ledBlink {
+      0%, 55% { opacity: 1; }
+      56%, 100% { opacity: 0.08; }
+    }
+
+    /* Quick Message Presets */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .preset-chip {
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--raised);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      cursor: pointer;
+      transition: all 0.15s var(--ease);
+    }
+
+    .preset-chip:hover {
+      border-color: var(--line-strong);
+      color: var(--text);
+      background: var(--raised-hover);
+    }
+
+    /* Effect Selector Grid */
+    .effect-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .ef-btn {
+      padding: 8px 6px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--ink);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.18s var(--ease);
+    }
+
+    .ef-btn:hover {
+      border-color: var(--line-strong);
+      color: var(--text);
+    }
+
+    .ef-btn.active {
+      background: var(--lime-glow);
+      border-color: var(--lime-border);
+      color: var(--lime);
+      font-weight: 600;
+    }
+
+    /* Sliders Pair */
+    .slider-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .slider-box {
+      background: var(--raised);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 10px 12px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--lime);
+      font-weight: 600;
+    }
+
+    /* Admin User Create Bar */
+    .admin-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .check-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--line-strong);
+      background: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.18s var(--ease);
+    }
+
+    .check-pill input {
+      accent-color: var(--lime);
+      margin: 0;
+    }
+
+    .check-pill:has(input:checked) {
+      border-color: var(--lime-border);
+      background: var(--lime-glow);
+      color: var(--lime);
+    }
+
+    .board-tag {
+      display: inline-flex;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--raised);
+      border: 1px solid var(--line-strong);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text);
+      margin-right: 4px;
+    }
+
+    @media (max-width: 1080px) {
+      .boards-grid { grid-template-columns: 1fr; }
+      .admin-form { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .effect-grid { grid-template-columns: repeat(2, 1fr); }
+      .slider-grid { grid-template-columns: 1fr; }
+      .admin-form { grid-template-columns: 1fr; }
+      .demo-chips { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Persistent Sidebar -->
+  <aside class="sidebar">
+    <a class="brand" href="/">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="19" height="19">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">TKHTN IoT</div>
+        <div class="brand-sub">Telemetry Suite</div>
+      </div>
+    </a>
+
+    <div>
+      <div class="nav-group-label">Hệ thống</div>
+      <nav class="nav-list">
+        <a class="nav-item" href="/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          Tổng quan
+        </a>
+        <a class="nav-item" href="/farm.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+          Smart Farm
+          <span class="nav-badge">3.1</span>
+        </a>
+        <a class="nav-item active" href="/led.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="12" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><path d="M6 11h.01M10 11h.01M14 11h.01M18 11h.01"/></svg>
+          LED Quảng cáo
+          <span class="nav-badge">3.2</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div id="sideUserBox" class="user-card hide">
+        <div class="user-head">
+          <div id="sideAvatar" class="avatar">A</div>
+          <div style="min-width:0">
+            <div id="sideName" style="font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">admin</div>
+            <div id="sideRole" class="mono" style="font-size:10.5px;color:var(--lime)">ADMIN</div>
+          </div>
+        </div>
+        <button class="btn btn-sm" style="width:100%" onclick="logout()" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Đăng xuất
+        </button>
+      </div>
+
+      <div class="broker-card">
+        <div class="broker-row">
+          <span class="mono" style="font-size:11px;color:var(--muted)">MQTT BROKER</span>
+          <span id="sideMqttDot" class="dot" style="color:var(--faint)"></span>
+        </div>
+        <div class="broker-host">broker.hivemq.com:1883</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="main-area">
+    <div class="container">
+      <!-- AUTH SCREEN -->
+      <section id="loginBox" class="auth-wrap reveal">
+        <div class="auth-card">
+          <div class="page-eyebrow" style="margin-bottom:10px">
+            <span>BÀI 3.2</span>
+            <span>•</span>
+            <span>JWT AUTHENTICATION</span>
+          </div>
+          <h1 class="page-title" style="font-size:23px;margin-bottom:6px">Quản lý Đèn LED Quảng cáo</h1>
+          <p style="margin:0 0 20px;color:var(--muted);font-size:13px">
+            Đăng nhập để điều khiển nội dung, độ sáng và hiệu ứng các biển LED được phân quyền.
+          </p>
+
+          <div id="loginErr" class="auth-err hide"></div>
+
+          <form id="loginForm" style="display:flex;flex-direction:column;gap:14px">
+            <div class="field">
+              <label class="field-label" for="lUser">Tên đăng nhập</label>
+              <input id="lUser" class="input" autocomplete="username" placeholder="Nhập username (vd: admin)" required>
+            </div>
+            <div class="field">
+              <label class="field-label" for="lPass">Mật khẩu</label>
+              <input id="lPass" class="input" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required>
+            </div>
+            <button id="btnLogin" class="btn btn-primary" style="width:100%;padding:11px" type="submit">
+              Đăng nhập hệ thống
+            </button>
+          </form>
+
+          <div class="demo-accounts">
+            <div class="mono" style="font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:0.06em">
+              Điền nhanh tài khoản mặc định
+            </div>
+            <div class="demo-chips">
+              <button class="demo-chip" type="button" onclick="fillDemo('admin','admin123')">
+                <strong>admin</strong>
+                <span>Toàn quyền</span>
+              </button>
+              <button class="demo-chip" type="button" onclick="fillDemo('user1','123456')">
+                <strong>user1</strong>
+                <span>LED_01</span>
+              </button>
+              <button class="demo-chip" type="button" onclick="fillDemo('user2','123456')">
+                <strong>user2</strong>
+                <span>LED_02</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- APP WORKSPACE -->
+      <section id="appBox" class="hide">
+        <header class="page-header reveal">
+          <div>
+            <div class="page-eyebrow">
+              <span>BÀI 3.2</span>
+              <span>•</span>
+              <span>tkhtnhung/manh/lab3_ledads</span>
+            </div>
+            <h1 class="page-title">LED Signage Studio</h1>
+          </div>
+          <div class="header-actions">
+            <div id="mqttPill" class="pill">
+              <span class="dot"></span>
+              <span id="mqttText">Đang tải...</span>
+            </div>
+            <button class="btn" onclick="loadBoards(true)" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Đồng bộ trạng thái
+            </button>
+            <button class="btn btn-ghost" onclick="logout()" type="button" title="Đăng xuất">
+              <span id="whoMobile" class="mono" style="font-size:12px"></span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Dynamic LED Boards Container -->
+        <div id="boardsContainer" class="boards-grid"></div>
+
+        <!-- Admin User Management -->
+        <div id="adminBox" class="card reveal d3 hide">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Quản lý Người dùng &amp; Phân quyền</h2>
+              <div class="card-sub">Tạo tài khoản và gán quyền điều khiển từng biển LED (Chỉ Admin)</div>
+            </div>
+            <span id="userCountPill" class="pill mono">0 USERS</span>
+          </div>
+
+          <div class="admin-form">
+            <input id="nUser" class="input" placeholder="Username mới (vd: user3)">
+            <input id="nPass" class="input" type="password" placeholder="Mật khẩu">
+            <div class="check-pills">
+              <label class="check-pill"><input type="checkbox" id="chk1" checked> LED_01</label>
+              <label class="check-pill"><input type="checkbox" id="chk2"> LED_02</label>
+            </div>
+            <button class="btn btn-primary" onclick="addUser()" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Thêm User
+            </button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tài khoản</th>
+                  <th>Vai trò</th>
+                  <th>Biển LED được cấp quyền</th>
+                  <th style="text-align:right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="userRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- Mobile Bottom Navigation -->
+<nav class="mobile-nav" aria-label="Điều hướng">
+  <a href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    Tổng quan
+  </a>
+  <a href="/farm.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/></svg>
+    Smart Farm
+  </a>
+  <a class="active" href="/led.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+    LED Ads
+  </a>
+</nav>
+
+<div id="toasts" class="toast-stack"></div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  let token = localStorage.getItem("jwt_token") || "";
+  let currentUser = JSON.parse(localStorage.getItem("jwt_user") || "null");
+  let boardStateMap = {};
+
+  const EFFECTS = [
+    { id: "SCROLL", label: "Chạy trái" },
+    { id: "SCROLL_RIGHT", label: "Chạy phải" },
+    { id: "PRINT", label: "Đứng yên" },
+    { id: "BLINK", label: "Nhấp nháy" }
+  ];
+
+  const PRESETS = ["HVKTMM LAB 3", "SMART IOT 2026", "XIN CHAO", "SALE 50%"];
+
+  function toast(msg, type = "ok") {
+    const el = document.createElement("div");
+    el.className = `toast ${type}`;
+    el.textContent = msg;
+    $("toasts").appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = "0";
+      el.style.transform = "translateY(8px)";
+      el.style.transition = "all 0.25s ease";
+      setTimeout(() => el.remove(), 260);
+    }, 2800);
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  }
+
+  function removeAccents(str) {
+    return String(str || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d")
+      .replace(/Đ/g, "D");
+  }
+
+  const api = (url, opts = {}) => fetch(url, {
+    ...opts,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + token,
+      ...(opts.headers || {})
+    }
+  }).then(async r => {
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || "Lỗi server");
+    return data;
+  });
+
+  function fillDemo(u, p) {
+    $("lUser").value = u;
+    $("lPass").value = p;
+    $("loginErr").classList.add("hide");
+    $("lUser").focus();
+  }
+
+  $("loginForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    $("loginErr").classList.add("hide");
+    $("btnLogin").disabled = true;
+    $("btnLogin").textContent = "Đang xác thực...";
+    try {
+      const res = await api("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify({
+          username: $("lUser").value.trim(),
+          password: $("lPass").value
+        })
+      });
+      token = res.token;
+      currentUser = res.user;
+      localStorage.setItem("jwt_token", token);
+      localStorage.setItem("jwt_user", JSON.stringify(currentUser));
+      enterApp();
+      toast(`Chào mừng ${currentUser.username}!`, "ok");
+    } catch (err) {
+      $("loginErr").textContent = err.message;
+      $("loginErr").classList.remove("hide");
+    } finally {
+      $("btnLogin").disabled = false;
+      $("btnLogin").textContent = "Đăng nhập hệ thống";
+    }
+  });
+
+  function logout() {
+    token = "";
+    currentUser = null;
+    localStorage.removeItem("jwt_token");
+    localStorage.removeItem("jwt_user");
+    $("appBox").classList.add("hide");
+    $("sideUserBox").classList.add("hide");
+    $("loginBox").classList.remove("hide");
+    $("lPass").value = "";
+  }
+
+  function enterApp() {
+    $("loginBox").classList.add("hide");
+    $("appBox").classList.remove("hide");
+    $("sideUserBox").classList.remove("hide");
+
+    $("sideName").textContent = currentUser.username;
+    $("sideRole").textContent = currentUser.role.toUpperCase();
+    $("sideAvatar").textContent = (currentUser.username[0] || "U").toUpperCase();
+    $("whoMobile").textContent = `${currentUser.username} (${currentUser.role.toUpperCase()})`;
+
+    $("adminBox").classList.toggle("hide", currentUser.role !== "admin");
+    loadBoards(false);
+    if (currentUser.role === "admin") loadUsers();
+  }
+
+  function updatePreview(id) {
+    const screen = $(`screen_${id}`);
+    const txtEl = $(`prev_${id}`);
+    const asciiEl = $(`ascii_${id}`);
+    if (!screen || !txtEl) return;
+
+    const raw = $(`txt_${id}`).value.trim() || "HELLO";
+    const ascii = removeAccents(raw).toUpperCase();
+    const br = Number($(`br_${id}`).value);
+    const sp = Number($(`sp_${id}`).value);
+    const ef = $(`ef_${id}`).value;
+    const power = boardStateMap[id]?.power !== false;
+
+    txtEl.textContent = ascii;
+    if (asciiEl) asciiEl.textContent = ascii;
+
+    screen.classList.toggle("is-off", !power);
+    txtEl.className = `led-text ef-${ef}`;
+
+    // Scale brightness (0..15) into authentic LED glow intensity
+    const normBr = 0.25 + (br / 15) * 0.75;
+    const blur = 4 + (br / 15) * 18;
+    txtEl.style.opacity = power ? normBr.toFixed(2) : "0.4";
+    txtEl.style.textShadow = power
+      ? `0 0 ${blur.toFixed(0)}px rgba(255,59,48,${(0.45 + normBr * 0.5).toFixed(2)}), 0 0 ${(blur * 1.9).toFixed(0)}px rgba(255,59,48,0.35)`
+      : "none";
+
+    // Map speed (20ms fast .. 200ms slow) into CSS animation duration
+    const scrollSec = (2.6 + ((sp - 20) / 180) * 9.5).toFixed(2);
+    const blinkSec = (0.35 + ((sp - 20) / 180) * 1.4).toFixed(2);
+    txtEl.style.setProperty("--led-dur", scrollSec + "s");
+    txtEl.style.setProperty("--led-blink", blinkSec + "s");
+
+    $(`brVal_${id}`).textContent = `${br} / 15`;
+    $(`spVal_${id}`).textContent = `${sp} ms`;
+    $(`meta_${id}`).textContent = `${ef} · BR:${br} · ${sp}ms`;
+  }
+
+  function selectEffect(id, efValue) {
+    $(`ef_${id}`).value = efValue;
+    document.querySelectorAll(`[data-ef-group="${id}"]`).forEach(b => {
+      b.classList.toggle("active", b.dataset.ef === efValue);
+    });
+    updatePreview(id);
+  }
+
+  function applyPreset(id, text) {
+    $(`txt_${id}`).value = text;
+    updatePreview(id);
+  }
+
+  function renderBoards(boards) {
+    boardStateMap = JSON.parse(JSON.stringify(boards));
+    const ids = Object.keys(boards);
+
+    if (!ids.length) {
+      $("boardsContainer").innerHTML = `
+        <div class="card" style="grid-column:1/-1;text-align:center;padding:40px 20px">
+          <div class="mono" style="color:var(--muted);margin-bottom:6px">KHÔNG CÓ BIỂN LED ĐƯỢC PHÂN QUYỀN</div>
+          <div style="font-size:13px;color:var(--faint)">Liên hệ quản trị viên để cấp quyền truy cập LED_01 hoặc LED_02.</div>
+        </div>`;
+      return;
+    }
+
+    $("boardsContainer").innerHTML = ids.map((id, idx) => {
+      const s = boards[id];
+      const safeId = escapeHtml(id);
+      const safeText = escapeHtml(s.text || "");
+      const powerOn = !!s.power;
+
+      return `
+        <article class="card board-card reveal d${idx + 1}">
+          <div class="card-head" style="margin-bottom:0">
+            <div style="display:flex;align-items:center;gap:11px">
+              <div class="icon-tile" style="${powerOn ? 'color:var(--lime);border-color:var(--lime-border);background:var(--lime-glow)' : ''}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+              </div>
+              <div>
+                <h2 class="card-title mono" style="font-size:16px">${safeId}</h2>
+                <div class="card-sub">Biển LED Matrix · MAX7219 / P10</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="pill ${powerOn ? 'online' : 'offline'}" style="padding:4px 10px;font-size:11px">
+                <span class="dot ${powerOn ? 'pulse' : ''}"></span>
+                ${powerOn ? "ĐANG BẬT" : "ĐANG TẮT"}
+              </span>
+              <button class="switch ${powerOn ? 'on' : ''}" type="button" aria-label="Bật tắt ${safeId}" onclick="togglePower('${safeId}', ${!powerOn})"></button>
+            </div>
+          </div>
+
+          <!-- Hardware Dot-Matrix Preview -->
+          <div class="led-housing">
+            <div class="led-bezel-meta">
+              <span>LIVE MATRIX PREVIEW</span>
+              <span id="meta_${safeId}">${escapeHtml(s.effect)} · BR:${Number(s.brightness)} · ${Number(s.speed)}ms</span>
+            </div>
+            <div id="screen_${safeId}" class="led-screen ${powerOn ? '' : 'is-off'}">
+              <div id="prev_${safeId}" class="led-text ef-${escapeHtml(s.effect)}">${escapeHtml(removeAccents(s.text || "HELLO"))}</div>
+            </div>
+          </div>
+
+          <!-- Message Input -->
+          <div class="field">
+            <label class="field-label" for="txt_${safeId}">
+              <span>Nội dung hiển thị</span>
+              <span class="mono" style="font-size:10.5px;color:var(--faint)">ASCII: <b id="ascii_${safeId}" style="color:var(--muted)">${escapeHtml(removeAccents(s.text || ""))}</b></span>
+            </label>
+            <input id="txt_${safeId}" class="input mono" value="${safeText}" placeholder="Nhập nội dung chữ chạy..." oninput="updatePreview('${safeId}')">
+            <div class="preset-row">
+              ${PRESETS.map(p => `<button class="preset-chip" type="button" onclick="applyPreset('${safeId}', '${p}')">${p}</button>`).join("")}
+            </div>
+          </div>
+
+          <!-- Effect Segmented Grid -->
+          <div class="field">
+            <span class="field-label">Hiệu ứng hiển thị</span>
+            <input type="hidden" id="ef_${safeId}" value="${escapeHtml(s.effect)}">
+            <div class="effect-grid">
+              ${EFFECTS.map(ef => `
+                <button type="button" class="ef-btn ${s.effect === ef.id ? 'active' : ''}" data-ef-group="${safeId}" data-ef="${ef.id}" onclick="selectEffect('${safeId}', '${ef.id}')">
+                  ${ef.label}
+                </button>`).join("")}
+            </div>
+          </div>
+
+          <!-- Sliders: Brightness & Speed -->
+          <div class="slider-grid">
+            <div class="slider-box">
+              <div class="slider-head">
+                <span>Độ sáng LED</span>
+                <span id="brVal_${safeId}" class="slider-val">${Number(s.brightness)} / 15</span>
+              </div>
+              <input id="br_${safeId}" class="slider" type="range" min="0" max="15" value="${Number(s.brightness)}" oninput="updatePreview('${safeId}')">
+            </div>
+            <div class="slider-box">
+              <div class="slider-head">
+                <span>Tốc độ (ms)</span>
+                <span id="spVal_${safeId}" class="slider-val">${Number(s.speed)} ms</span>
+              </div>
+              <input id="sp_${safeId}" class="slider" type="range" min="20" max="200" step="5" value="${Number(s.speed)}" oninput="updatePreview('${safeId}')">
+            </div>
+          </div>
+
+          <!-- Send Action -->
+          <button class="btn btn-primary" style="width:100%" type="button" onclick="updateBoard('${safeId}')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Gửi lệnh lên ${safeId}
+          </button>
+        </article>`;
+    }).join("");
+
+    ids.forEach(updatePreview);
+  }
+
+  async function loadBoards(notify = false) {
+    try {
+      const res = await api("/api/led/boards");
+      const online = !!res.mqttConnected;
+      $("mqttPill").className = online ? "pill online" : "pill offline";
+      $("mqttPill").querySelector(".dot").className = online ? "dot pulse" : "dot";
+      $("mqttText").textContent = online ? "Server & MQTT Online" : "MQTT Offline";
+      $("sideMqttDot").style.color = online ? "var(--lime)" : "var(--coral)";
+      $("sideMqttDot").className = online ? "dot pulse" : "dot";
+
+      renderBoards(res.boards || {});
+      if (notify) toast("Đã đồng bộ trạng thái biển LED", "info");
+    } catch (e) {
+      if (e.message.includes("Token") || e.message.includes("đăng nhập")) logout();
+      else toast(e.message, "err");
+    }
+  }
+
+  async function togglePower(boardId, power) {
+    try {
+      await api("/api/led/cmd", { method: "POST", body: JSON.stringify({ boardId, power }) });
+      if (boardStateMap[boardId]) boardStateMap[boardId].power = power;
+      renderBoards(boardStateMap);
+      toast(`${power ? "Đã bật" : "Đã tắt"} biển ${boardId}`, "ok");
+      setTimeout(() => loadBoards(false), 600);
+    } catch (e) {
+      toast(e.message, "err");
+    }
+  }
+
+  async function updateBoard(boardId) {
+    const text = removeAccents($(`txt_${boardId}`).value.trim() || "HELLO");
+    const effect = $(`ef_${boardId}`).value;
+    const brightness = Number($(`br_${boardId}`).value);
+    const speed = Number($(`sp_${boardId}`).value);
+
+    try {
+      await api("/api/led/cmd", {
+        method: "POST",
+        body: JSON.stringify({ boardId, text, power: true, effect, brightness, speed })
+      });
+      boardStateMap[boardId] = { power: true, text, effect, brightness, speed };
+      renderBoards(boardStateMap);
+      toast(`Đã gửi "${text}" lên ${boardId}`, "ok");
+      setTimeout(() => loadBoards(false), 700);
+    } catch (e) {
+      toast(e.message, "err");
+    }
+  }
+
+  async function loadUsers() {
+    try {
+      const users = await api("/api/users");
+      $("userCountPill").textContent = `${users.length} USERS`;
+      $("userRows").innerHTML = users.map(u => `
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="avatar" style="width:28px;height:28px;font-size:12px;border-radius:8px">${escapeHtml((u.username[0] || "U").toUpperCase())}</div>
+              <span class="mono" style="font-weight:500">${escapeHtml(u.username)}</span>
+            </div>
+          </td>
+          <td>
+            <span class="pill ${u.role === 'admin' ? 'online' : 'cobalt'}" style="padding:3px 9px;font-size:10.5px">
+              ${escapeHtml(u.role.toUpperCase())}
+            </span>
+          </td>
+          <td>
+            ${u.boards.length ? u.boards.map(b => `<span class="board-tag">${escapeHtml(b)}</span>`).join("") : '<span style="color:var(--faint)">Chưa cấp</span>'}
+          </td>
+          <td style="text-align:right">
+            ${u.role === "admin"
+              ? '<span class="mono" style="font-size:11px;color:var(--faint)">PROTECTED</span>'
+              : `<button class="btn btn-danger btn-sm" type="button" onclick="delUser('${escapeHtml(u.username)}')">Xóa</button>`}
+          </td>
+        </tr>`).join("");
+    } catch (e) {
+      toast(e.message, "err");
+    }
+  }
+
+  async function addUser() {
+    const username = $("nUser").value.trim();
+    const password = $("nPass").value.trim();
+    const boards = [];
+    if ($("chk1").checked) boards.push("LED_01");
+    if ($("chk2").checked) boards.push("LED_02");
+    if (!username || !password) {
+      toast("Vui lòng nhập đầy đủ username và mật khẩu", "err");
+      return;
+    }
+    try {
+      await api("/api/users", {
+        method: "POST",
+        body: JSON.stringify({ username, password, boards })
+      });
+      $("nUser").value = "";
+      $("nPass").value = "";
+      toast(`Đã tạo tài khoản ${username}`, "ok");
+      loadUsers();
+    } catch (e) {
+      toast(e.message, "err");
+    }
+  }
+
+  async function delUser(username) {
+    try {
+      await api(`/api/users/${encodeURIComponent(username)}`, { method: "DELETE" });
+      toast(`Đã xóa tài khoản ${username}`, "info");
+      loadUsers();
+    } catch (e) {
+      toast(e.message, "err");
+    }
+  }
+
+  if (token && currentUser) enterApp();
+</script>
+</body>
+</html>

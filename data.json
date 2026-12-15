@@ -1,0 +1,30 @@
+{
+  "users": [
+    {
+      "username": "admin",
+      "passHash": "$2a$10$KbbBuec0nZDFc5AOl8D8pu8xBpTcmgQaGINjQl.muZ2KR0bLa.AT.",
+      "role": "admin",
+      "boards": [
+        "LED_01",
+        "LED_02"
+      ]
+    },
+    {
+      "username": "user1",
+      "passHash": "$2a$10$2WZn1.j9GtctEPRSUqDiAeaqDWpIz89TnRsey4Voe5fhPTxxV.OYK",
+      "role": "user",
+      "boards": [
+        "LED_01"
+      ]
+    },
+    {
+      "username": "user2",
+      "passHash": "$2a$10$Z5ahBxRnqxliOjoA9I8Tx.qdQLU796HzM90qEfuYsv6P.I5Jz6m/a",
+      "role": "user",
+      "boards": [
+        "LED_02"
+      ]
+    }
+  ],
+  "farmHistory": []
+}

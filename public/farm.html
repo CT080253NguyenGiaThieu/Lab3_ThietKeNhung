@@ -1,0 +1,1129 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Smart Farm Telemetry | IoT Command</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* 5-column KPI strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      position: relative;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--r-card);
+      padding: 16px 18px;
+      overflow: hidden;
+      transition: border-color 0.22s var(--ease), transform 0.22s var(--ease);
+    }
+
+    .kpi-card:hover {
+      border-color: var(--line-strong);
+      transform: translateY(-1px);
+    }
+
+    .kpi-card.warn {
+      border-color: rgba(255, 181, 71, 0.45);
+      box-shadow: inset 0 0 28px rgba(255, 181, 71, 0.06);
+    }
+
+    .kpi-card.danger {
+      border-color: rgba(244, 63, 94, 0.5);
+      box-shadow: inset 0 0 28px rgba(244, 63, 94, 0.07);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .kpi-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: var(--raised);
+      border: 1px solid var(--line);
+    }
+
+    .kpi-icon svg { width: 15px; height: 15px; }
+
+    .kpi-val-row {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-val {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .kpi-unit {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .meter-track {
+      position: relative;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--line);
+      overflow: visible;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 99px;
+      width: 0%;
+      transition: width 0.6s var(--ease);
+    }
+
+    .meter-tick {
+      position: absolute;
+      top: -3px;
+      width: 2px;
+      height: 11px;
+      border-radius: 2px;
+      background: var(--text);
+      opacity: 0.7;
+      transition: left 0.3s var(--ease);
+    }
+
+    .kpi-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 9px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--faint);
+    }
+
+    /* Device Actuator Tiles */
+    .device-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .dev-tile {
+      background: var(--raised);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+      user-select: none;
+    }
+
+    .dev-tile:hover {
+      border-color: var(--line-strong);
+      background: var(--raised-hover);
+    }
+
+    .dev-tile.is-on {
+      border-color: var(--lime-border);
+      background: linear-gradient(160deg, rgba(198, 255, 61, 0.08) 0%, var(--raised) 70%);
+    }
+
+    .dev-tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dev-tile .icon-tile {
+      width: 34px;
+      height: 34px;
+      background: var(--ink);
+    }
+
+    .dev-tile.is-on .icon-tile {
+      color: var(--lime);
+      border-color: var(--lime-border);
+      background: var(--lime-glow);
+      box-shadow: 0 0 16px rgba(198, 255, 61, 0.16);
+    }
+
+    .dev-name {
+      font-weight: 600;
+      font-size: 13.5px;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .dev-state {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--faint);
+      margin-top: 3px;
+    }
+
+    .dev-tile.is-on .dev-state {
+      color: var(--lime);
+    }
+
+    /* SCADA Topology Diagram */
+    .topo-wrap {
+      position: relative;
+      background: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      overflow: hidden;
+    }
+
+    .topo-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .flow-line {
+      fill: none;
+      stroke: var(--line-strong);
+      stroke-width: 2;
+      stroke-linecap: round;
+      transition: stroke 0.3s var(--ease);
+    }
+
+    .flow-line.active-lime {
+      stroke: var(--lime);
+      stroke-dasharray: 6 6;
+      animation: flowDash 0.9s linear infinite;
+      filter: drop-shadow(0 0 4px rgba(198, 255, 61, 0.55));
+    }
+
+    .flow-line.active-cobalt {
+      stroke: var(--cobalt);
+      stroke-dasharray: 6 6;
+      animation: flowDash 0.9s linear infinite;
+      filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.55));
+    }
+
+    .flow-line.active-amber {
+      stroke: var(--amber);
+      stroke-dasharray: 6 6;
+      animation: flowDash 0.9s linear infinite;
+      filter: drop-shadow(0 0 4px rgba(255, 181, 71, 0.55));
+    }
+
+    @keyframes flowDash {
+      to { stroke-dashoffset: -24; }
+    }
+
+    .topo-node {
+      fill: var(--panel);
+      stroke: var(--line-strong);
+      stroke-width: 1.2;
+      transition: stroke 0.25s var(--ease), fill 0.25s var(--ease);
+    }
+
+    .topo-node.active {
+      stroke: var(--lime);
+      fill: #151E18;
+    }
+
+    .topo-node.active-cobalt {
+      stroke: var(--cobalt);
+      fill: #101D26;
+    }
+
+    .topo-node.active-amber {
+      stroke: var(--amber);
+      fill: #211B11;
+    }
+
+    /* Chart Area */
+    .chart-box {
+      position: relative;
+      height: 255px;
+      width: 100%;
+    }
+
+    .chart-empty {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(11, 15, 20, 0.65);
+      border-radius: 10px;
+      text-align: center;
+      padding: 16px;
+      pointer-events: none;
+    }
+
+    .series-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .series-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--line-strong);
+      background: var(--raised);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.18s var(--ease);
+    }
+
+    .series-chip.muted {
+      opacity: 0.42;
+      background: transparent;
+    }
+
+    .series-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    /* Threshold Config */
+    .cfg-row {
+      background: var(--raised);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .cfg-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .cfg-title {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .cfg-num {
+      width: 68px;
+      padding: 5px 8px;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: var(--ink);
+      color: var(--lime);
+      outline: none;
+    }
+
+    .cfg-num:focus {
+      border-color: var(--lime);
+    }
+
+    /* Alerts Feed */
+    .alert-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .alert-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--amber-glow);
+      border: 1px solid rgba(255, 181, 71, 0.24);
+      font-size: 12.5px;
+    }
+
+    .alert-time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--amber);
+      white-space: nowrap;
+      margin-top: 1px;
+    }
+
+    .alert-empty {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--raised);
+      border: 1px dashed var(--line-strong);
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    @media (max-width: 1200px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .kpi-card:last-child { grid-column: span 2; }
+      .kpi-val { font-size: 24px; }
+      .device-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Persistent Sidebar -->
+  <aside class="sidebar">
+    <a class="brand" href="/">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="19" height="19">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">TKHTN IoT</div>
+        <div class="brand-sub">Telemetry Suite</div>
+      </div>
+    </a>
+
+    <div>
+      <div class="nav-group-label">Hệ thống</div>
+      <nav class="nav-list">
+        <a class="nav-item" href="/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          Tổng quan
+        </a>
+        <a class="nav-item active" href="/farm.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+          Smart Farm
+          <span class="nav-badge">3.1</span>
+        </a>
+        <a class="nav-item" href="/led.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="12" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><path d="M6 11h.01M10 11h.01M14 11h.01M18 11h.01"/></svg>
+          LED Quảng cáo
+          <span class="nav-badge">3.2</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="broker-card">
+        <div class="broker-row">
+          <span class="mono" style="font-size:11px;color:var(--muted)">MQTT BROKER</span>
+          <span id="sideMqttDot" class="dot" style="color:var(--faint)"></span>
+        </div>
+        <div class="broker-host">broker.hivemq.com:1883</div>
+        <div class="broker-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)">
+          <span style="font-size:11px;color:var(--faint)">Đồng bộ cuối</span>
+          <span id="lastSync" class="mono" style="font-size:11px;color:var(--text)">--:--:--</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Cockpit Area -->
+  <main class="main-area">
+    <div class="container">
+      <!-- Header -->
+      <header class="page-header reveal">
+        <div>
+          <div class="page-eyebrow">
+            <span>BÀI 3.1</span>
+            <span>•</span>
+            <span>tkhtnhung/manh/lab3_smartfarm</span>
+          </div>
+          <h1 class="page-title">Nông trại Thông minh</h1>
+        </div>
+        <div class="header-actions">
+          <div id="mqttPill" class="pill">
+            <span class="dot"></span>
+            <span id="mqttText">Đang kết nối...</span>
+          </div>
+          <div class="segmented" role="group" aria-label="Chế độ điều khiển">
+            <button id="segAuto" class="seg-btn active" type="button">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+              AUTO
+            </button>
+            <button id="segManual" class="seg-btn" type="button">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+              MANUAL
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- 5-KPI Telemetry Strip -->
+      <section class="kpi-grid">
+        <!-- Temp -->
+        <div id="cardTemp" class="kpi-card reveal d1">
+          <div class="kpi-top">
+            <span class="kpi-label">Nhiệt độ</span>
+            <div class="kpi-icon" style="color:var(--coral)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+            </div>
+          </div>
+          <div class="kpi-val-row">
+            <span id="temp" class="kpi-val num">--</span>
+            <span class="kpi-unit">°C</span>
+          </div>
+          <div class="meter-track">
+            <div id="barTemp" class="meter-fill" style="background:linear-gradient(90deg,#fb923c,#f43f5e)"></div>
+            <div id="tickTemp" class="meter-tick" style="left:68%" title="Ngưỡng làm mát"></div>
+          </div>
+          <div class="kpi-foot">
+            <span>0–50°C</span>
+            <span id="footTemp">Ngưỡng &gt; 34°C</span>
+          </div>
+        </div>
+
+        <!-- Air Humidity -->
+        <div id="cardHum" class="kpi-card reveal d2">
+          <div class="kpi-top">
+            <span class="kpi-label">Độ ẩm không khí</span>
+            <div class="kpi-icon" style="color:var(--cobalt)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            </div>
+          </div>
+          <div class="kpi-val-row">
+            <span id="hum" class="kpi-val num">--</span>
+            <span class="kpi-unit">%</span>
+          </div>
+          <div class="meter-track">
+            <div id="barHum" class="meter-fill" style="background:linear-gradient(90deg,#0284c7,#38bdf8)"></div>
+          </div>
+          <div class="kpi-foot">
+            <span>RH%</span>
+            <span id="footHum">Bình thường</span>
+          </div>
+        </div>
+
+        <!-- Soil Moisture -->
+        <div id="cardSoil" class="kpi-card reveal d3">
+          <div class="kpi-top">
+            <span class="kpi-label">Độ ẩm đất</span>
+            <div class="kpi-icon" style="color:var(--lime)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>
+            </div>
+          </div>
+          <div class="kpi-val-row">
+            <span id="soil" class="kpi-val num">--</span>
+            <span class="kpi-unit">%</span>
+          </div>
+          <div class="meter-track">
+            <div id="barSoil" class="meter-fill" style="background:linear-gradient(90deg,var(--lime-deep),var(--lime))"></div>
+            <div id="tickSoil" class="meter-tick" style="left:35%" title="Ngưỡng tưới"></div>
+          </div>
+          <div class="kpi-foot">
+            <span>0–100%</span>
+            <span id="footSoil">Tưới &lt; 35%</span>
+          </div>
+        </div>
+
+        <!-- Light Intensity -->
+        <div id="cardLux" class="kpi-card reveal d4">
+          <div class="kpi-top">
+            <span class="kpi-label">Cường độ sáng</span>
+            <div class="kpi-icon" style="color:var(--amber)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            </div>
+          </div>
+          <div class="kpi-val-row">
+            <span id="lux" class="kpi-val num">--</span>
+            <span class="kpi-unit">lux</span>
+          </div>
+          <div class="meter-track">
+            <div id="barLux" class="meter-fill" style="background:linear-gradient(90deg,#d97706,#ffb547)"></div>
+          </div>
+          <div class="kpi-foot">
+            <span>Quang hợp</span>
+            <span id="footLux">--</span>
+          </div>
+        </div>
+
+        <!-- Water Tank -->
+        <div id="cardWater" class="kpi-card reveal d5">
+          <div class="kpi-top">
+            <span class="kpi-label">Mực nước bồn</span>
+            <div class="kpi-icon" style="color:var(--emerald)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h20"/><path d="M4 6h16v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6z"/><path d="M8 6V4h8v2"/></svg>
+            </div>
+          </div>
+          <div class="kpi-val-row">
+            <span id="water" class="kpi-val num">--</span>
+            <span class="kpi-unit">%</span>
+          </div>
+          <div class="meter-track">
+            <div id="barWater" class="meter-fill" style="background:linear-gradient(90deg,#059669,#38bdf8)"></div>
+          </div>
+          <div class="kpi-foot">
+            <span>Dự trữ</span>
+            <span id="footWater">Đủ nước</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main 8/4 Cockpit Grid -->
+      <section class="grid-12">
+        <!-- Left 8 Cols: Chart + Live SCADA Topology -->
+        <div class="col-8" style="display:flex;flex-direction:column;gap:18px">
+          <!-- Historical Telemetry Chart -->
+          <div class="card reveal d2">
+            <div class="card-head" style="flex-wrap:wrap">
+              <div>
+                <h2 class="card-title">Biểu đồ lịch sử môi trường</h2>
+                <div class="card-sub">Dữ liệu lưu tự động trên server mỗi 10 giây (<span id="histCount" class="mono">0</span> mẫu)</div>
+              </div>
+              <div class="series-pills" id="seriesToggles">
+                <button class="series-chip" data-idx="0" type="button"><span class="series-dot" style="background:#f43f5e"></span>Nhiệt độ</button>
+                <button class="series-chip" data-idx="1" type="button"><span class="series-dot" style="background:#c6ff3d"></span>Ẩm đất</button>
+                <button class="series-chip" data-idx="2" type="button"><span class="series-dot" style="background:#38bdf8"></span>Mực nước</button>
+                <button class="series-chip muted" data-idx="3" type="button"><span class="series-dot" style="background:#a78bfa"></span>Ẩm KK</button>
+              </div>
+            </div>
+            <div class="chart-box">
+              <canvas id="chart"></canvas>
+              <div id="chartEmpty" class="chart-empty">
+                <span class="mono" style="font-size:12px;color:var(--muted)">CHƯA CÓ DỮ LIỆU LỊCH SỬ</span>
+                <span style="font-size:12px;color:var(--faint)">Khi thiết bị ESP32 gửi gói tin MQTT, biểu đồ sẽ tự động vẽ theo thời gian thực.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live SCADA System Flow Topology -->
+          <div class="card reveal d3">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Sơ đồ luồng vận hành trực tiếp (SCADA)</h2>
+                <div class="card-sub">Hiển thị trạng thái cấp nước, làm mát và chiếu sáng theo thời gian thực</div>
+              </div>
+              <span id="activeCountPill" class="pill mono">0 / 4 THIẾT BỊ BẬT</span>
+            </div>
+            <div class="topo-wrap">
+              <svg class="topo-svg" viewBox="0 0 720 190" xmlns="http://www.w3.org/2000/svg">
+                <!-- Connecting Bus Lines -->
+                <path id="linePump" class="flow-line" d="M 140 60 H 255 V 60 H 300"/>
+                <path id="lineMist" class="flow-line" d="M 140 130 H 225 V 130 H 300"/>
+                <path id="lineFan" class="flow-line" d="M 420 60 H 560"/>
+                <path id="lineLight" class="flow-line" d="M 420 130 H 560"/>
+
+                <!-- Left Source: Water Tank -->
+                <rect id="nodeTank" class="topo-node" x="16" y="34" width="124" height="122" rx="10"/>
+                <text x="78" y="64" text-anchor="middle" fill="#8B98A8" font-family="JetBrains Mono" font-size="10">BỒN NƯỚC</text>
+                <text id="svgWaterTxt" x="78" y="102" text-anchor="middle" fill="#38BDF8" font-family="Space Grotesk" font-weight="600" font-size="24">--%</text>
+                <rect x="34" y="122" width="88" height="8" rx="4" fill="#1F2833"/>
+                <rect id="svgWaterBar" x="34" y="122" width="0" height="8" rx="4" fill="#38BDF8"/>
+
+                <!-- Center Hub: Controller + Greenhouse Zone -->
+                <rect id="nodeHub" class="topo-node" x="300" y="28" width="120" height="134" rx="12"/>
+                <text x="360" y="54" text-anchor="middle" fill="#C6FF3D" font-family="JetBrains Mono" font-size="10">ESP32 NODE</text>
+                <text id="svgModeTxt" x="360" y="88" text-anchor="middle" fill="#E6EDF3" font-family="Space Grotesk" font-weight="600" font-size="16">AUTO</text>
+                <line x1="318" y1="104" x2="402" y2="104" stroke="#1F2833" stroke-width="1"/>
+                <text id="svgTempSoil" x="360" y="126" text-anchor="middle" fill="#8B98A8" font-family="JetBrains Mono" font-size="10.5">--°C · --%</text>
+                <text id="svgLuxTxt" x="360" y="144" text-anchor="middle" fill="#5A6675" font-family="JetBrains Mono" font-size="10">-- lux</text>
+
+                <!-- Pump / Mist Labels on Left Bus -->
+                <rect id="badgePump" x="172" y="42" width="96" height="34" rx="8" class="topo-node"/>
+                <text x="220" y="57" text-anchor="middle" fill="#E6EDF3" font-family="Inter" font-size="10.5" font-weight="600">Bơm tưới</text>
+                <text id="svgPumpSt" x="220" y="70" text-anchor="middle" fill="#5A6675" font-family="JetBrains Mono" font-size="9.5">OFF</text>
+
+                <rect id="badgeMist" x="172" y="112" width="96" height="34" rx="8" class="topo-node"/>
+                <text x="220" y="127" text-anchor="middle" fill="#E6EDF3" font-family="Inter" font-size="10.5" font-weight="600">Phun sương</text>
+                <text id="svgMistSt" x="220" y="140" text-anchor="middle" fill="#5A6675" font-family="JetBrains Mono" font-size="9.5">OFF</text>
+
+                <!-- Right Actuators: Fan & Light -->
+                <rect id="nodeFan" class="topo-node" x="560" y="34" width="142" height="52" rx="10"/>
+                <text x="631" y="56" text-anchor="middle" fill="#E6EDF3" font-family="Inter" font-size="11.5" font-weight="600">Quạt thông gió</text>
+                <text id="svgFanSt" x="631" y="74" text-anchor="middle" fill="#5A6675" font-family="JetBrains Mono" font-size="10">STANDBY</text>
+
+                <rect id="nodeLight" class="topo-node" x="560" y="104" width="142" height="52" rx="10"/>
+                <text x="631" y="126" text-anchor="middle" fill="#E6EDF3" font-family="Inter" font-size="11.5" font-weight="600">Đèn quang hợp</text>
+                <text id="svgLightSt" x="631" y="144" text-anchor="middle" fill="#5A6675" font-family="JetBrains Mono" font-size="10">STANDBY</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 4 Cols: Actuators + Thresholds + Alerts -->
+        <div class="col-4" style="display:flex;flex-direction:column;gap:18px">
+          <!-- Actuator Control Rack -->
+          <div class="card reveal d2">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Điều khiển thiết bị</h2>
+                <div class="card-sub">Bấm vào từng thẻ để bật / tắt ngay</div>
+              </div>
+            </div>
+            <div class="device-grid">
+              <div class="dev-tile" data-dev="pump" data-on="0" role="button" tabindex="0">
+                <div class="dev-tile-top">
+                  <div class="icon-tile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                  </div>
+                  <div class="switch" aria-hidden="true"></div>
+                </div>
+                <div>
+                  <div class="dev-name">Máy bơm tưới</div>
+                  <div class="dev-state">ĐANG TẮT</div>
+                </div>
+              </div>
+
+              <div class="dev-tile" data-dev="mist" data-on="0" role="button" tabindex="0">
+                <div class="dev-tile-top">
+                  <div class="icon-tile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 19v1M8 14v1M16 19v1M16 14v1M12 21v1M12 16v1"/></svg>
+                  </div>
+                  <div class="switch" aria-hidden="true"></div>
+                </div>
+                <div>
+                  <div class="dev-name">Phun sương</div>
+                  <div class="dev-state">ĐANG TẮT</div>
+                </div>
+              </div>
+
+              <div class="dev-tile" data-dev="fan" data-on="0" role="button" tabindex="0">
+                <div class="dev-tile-top">
+                  <div class="icon-tile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10.827 16.379a6.082 6.082 0 0 1-8.618-7.002l5.412 1.45a6.082 6.082 0 0 1 7.002-8.618l-1.45 5.412a6.082 6.082 0 0 1 8.618 7.002l-5.412-1.45a6.082 6.082 0 0 1-7.002 8.618l1.45-5.412Z"/><path d="M12 12v.01"/></svg>
+                  </div>
+                  <div class="switch" aria-hidden="true"></div>
+                </div>
+                <div>
+                  <div class="dev-name">Quạt thông gió</div>
+                  <div class="dev-state">ĐANG TẮT</div>
+                </div>
+              </div>
+
+              <div class="dev-tile" data-dev="light" data-on="0" role="button" tabindex="0">
+                <div class="dev-tile-top">
+                  <div class="icon-tile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                  </div>
+                  <div class="switch" aria-hidden="true"></div>
+                </div>
+                <div>
+                  <div class="dev-name">Đèn quang hợp</div>
+                  <div class="dev-state">ĐANG TẮT</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Threshold Config -->
+          <div class="card reveal d3">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Ngưỡng tự động (AUTO)</h2>
+                <div class="card-sub">Đồng bộ trực tiếp xuống bộ điều khiển</div>
+              </div>
+            </div>
+
+            <div class="cfg-row">
+              <div class="cfg-top">
+                <span class="cfg-title">Tưới khi ẩm đất &lt; (%)</span>
+                <input id="inSoil" class="cfg-num" type="number" min="5" max="90" value="35">
+              </div>
+              <input id="rngSoil" class="slider" type="range" min="5" max="90" value="35">
+            </div>
+
+            <div class="cfg-row">
+              <div class="cfg-top">
+                <span class="cfg-title">Làm mát khi nhiệt &gt; (°C)</span>
+                <input id="inTemp" class="cfg-num" type="number" min="15" max="48" value="34">
+              </div>
+              <input id="rngTemp" class="slider" type="range" min="15" max="48" value="34">
+            </div>
+
+            <button id="btnSave" class="btn btn-primary" style="width:100%;margin-top:4px" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Lưu ngưỡng xuống thiết bị
+            </button>
+          </div>
+
+          <!-- Alert Stream -->
+          <div class="card reveal d4">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Nhật ký cảnh báo</h2>
+              </div>
+              <span id="alertCount" class="pill mono">0</span>
+            </div>
+            <div id="alerts" class="alert-list">
+              <div class="alert-empty">
+                <span class="dot" style="color:var(--lime)"></span>
+                <span>Chưa có cảnh báo — hệ thống ổn định</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- Mobile Bottom Navigation -->
+<nav class="mobile-nav" aria-label="Điều hướng">
+  <a href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    Tổng quan
+  </a>
+  <a class="active" href="/farm.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/></svg>
+    Smart Farm
+  </a>
+  <a href="/led.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+    LED Ads
+  </a>
+</nav>
+
+<div id="toasts" class="toast-stack"></div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  let stateAuto = true;
+  let lastDevState = { pump: false, mist: false, fan: false, light: false };
+
+  function toast(msg, type = "ok") {
+    const el = document.createElement("div");
+    el.className = `toast ${type}`;
+    el.textContent = msg;
+    $("toasts").appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = "0";
+      el.style.transform = "translateY(8px)";
+      el.style.transition = "all 0.25s ease";
+      setTimeout(() => el.remove(), 260);
+    }, 2800);
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  }
+
+  // Sync sliders & numeric inputs
+  function syncThresholdsUI() {
+    const s = Math.max(5, Math.min(90, Number($("inSoil").value) || 35));
+    const t = Math.max(15, Math.min(48, Number($("inTemp").value) || 34));
+    $("tickSoil").style.left = s + "%";
+    $("footSoil").textContent = `Tưới < ${s}%`;
+    $("tickTemp").style.left = Math.min(100, (t / 50) * 100) + "%";
+    $("footTemp").textContent = `Ngưỡng > ${t}°C`;
+  }
+
+  $("rngSoil").addEventListener("input", () => { $("inSoil").value = $("rngSoil").value; syncThresholdsUI(); });
+  $("inSoil").addEventListener("input", () => { $("rngSoil").value = $("inSoil").value; syncThresholdsUI(); });
+  $("rngTemp").addEventListener("input", () => { $("inTemp").value = $("rngTemp").value; syncThresholdsUI(); });
+  $("inTemp").addEventListener("input", () => { $("rngTemp").value = $("inTemp").value; syncThresholdsUI(); });
+
+  // Setup Chart.js with Obsidian + Gradient Precision Theme
+  const ctx = $("chart").getContext("2d");
+  const makeGrad = (r, g, b) => {
+    const grad = ctx.createLinearGradient(0, 0, 0, 240);
+    grad.addColorStop(0, `rgba(${r},${g},${b},0.22)`);
+    grad.addColorStop(1, `rgba(${r},${g},${b},0.0)`);
+    return grad;
+  };
+
+  const chart = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: [],
+      datasets: [
+        { label: "Nhiệt độ (°C)", data: [], borderColor: "#F43F5E", backgroundColor: makeGrad(244, 63, 94), fill: true, tension: 0.35, borderWidth: 2, pointRadius: 2, pointHoverRadius: 5 },
+        { label: "Độ ẩm đất (%)", data: [], borderColor: "#C6FF3D", backgroundColor: makeGrad(198, 255, 61), fill: true, tension: 0.35, borderWidth: 2, pointRadius: 2, pointHoverRadius: 5 },
+        { label: "Mực nước (%)",  data: [], borderColor: "#38BDF8", backgroundColor: makeGrad(56, 189, 248), fill: true, tension: 0.35, borderWidth: 2, pointRadius: 2, pointHoverRadius: 5 },
+        { label: "Độ ẩm KK (%)",  data: [], borderColor: "#A78BFA", backgroundColor: makeGrad(167, 139, 250), fill: false, tension: 0.35, borderWidth: 1.8, pointRadius: 2, pointHoverRadius: 5, hidden: true }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: "#161D26",
+          borderColor: "#2A3542",
+          borderWidth: 1,
+          titleColor: "#E6EDF3",
+          bodyColor: "#8B98A8",
+          padding: 10,
+          cornerRadius: 10,
+          titleFont: { family: "JetBrains Mono", size: 11 },
+          bodyFont: { family: "JetBrains Mono", size: 11.5 }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: "rgba(31,40,51,0.5)", drawBorder: false },
+          ticks: { color: "#5A6675", font: { family: "JetBrains Mono", size: 10.5 }, maxTicksLimit: 8 }
+        },
+        y: {
+          grid: { color: "rgba(31,40,51,0.8)", drawBorder: false },
+          ticks: { color: "#5A6675", font: { family: "JetBrains Mono", size: 10.5 } }
+        }
+      }
+    }
+  });
+
+  // Series toggle buttons
+  document.querySelectorAll("#seriesToggles .series-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const i = Number(btn.dataset.idx);
+      const meta = chart.getDatasetMeta(i);
+      const nextHidden = meta.hidden === null ? !chart.data.datasets[i].hidden : !meta.hidden;
+      meta.hidden = nextHidden;
+      btn.classList.toggle("muted", nextHidden);
+      chart.update();
+    });
+  });
+
+  function updateTopology(d) {
+    const dev = d?.dev || lastDevState;
+    const onCount = ["pump", "mist", "fan", "light"].filter(k => !!dev[k]).length;
+    $("activeCountPill").textContent = `${onCount} / 4 THIẾT BỊ BẬT`;
+    $("activeCountPill").className = onCount > 0 ? "pill online mono" : "pill mono";
+
+    $("linePump").setAttribute("class", dev.pump ? "flow-line active-cobalt" : "flow-line");
+    $("badgePump").setAttribute("class", dev.pump ? "topo-node active-cobalt" : "topo-node");
+    $("svgPumpSt").textContent = dev.pump ? "RUNNING" : "OFF";
+    $("svgPumpSt").setAttribute("fill", dev.pump ? "#38BDF8" : "#5A6675");
+
+    $("lineMist").setAttribute("class", dev.mist ? "flow-line active-cobalt" : "flow-line");
+    $("badgeMist").setAttribute("class", dev.mist ? "topo-node active-cobalt" : "topo-node");
+    $("svgMistSt").textContent = dev.mist ? "RUNNING" : "OFF";
+    $("svgMistSt").setAttribute("fill", dev.mist ? "#38BDF8" : "#5A6675");
+
+    $("lineFan").setAttribute("class", dev.fan ? "flow-line active-lime" : "flow-line");
+    $("nodeFan").setAttribute("class", dev.fan ? "topo-node active" : "topo-node");
+    $("svgFanSt").textContent = dev.fan ? "ACTIVE" : "STANDBY";
+    $("svgFanSt").setAttribute("fill", dev.fan ? "#C6FF3D" : "#5A6675");
+
+    $("lineLight").setAttribute("class", dev.light ? "flow-line active-amber" : "flow-line");
+    $("nodeLight").setAttribute("class", dev.light ? "topo-node active-amber" : "topo-node");
+    $("svgLightSt").textContent = dev.light ? "ACTIVE" : "STANDBY";
+    $("svgLightSt").setAttribute("fill", dev.light ? "#FFB547" : "#5A6675");
+
+    $("svgModeTxt").textContent = stateAuto ? "AUTO" : "MANUAL";
+    $("svgModeTxt").setAttribute("fill", stateAuto ? "#C6FF3D" : "#FFB547");
+
+    if (d) {
+      const w = Math.max(0, Math.min(100, Number(d.water ?? 0)));
+      $("svgWaterTxt").textContent = w.toFixed(0) + "%";
+      $("svgWaterBar").setAttribute("width", (w / 100) * 88);
+      $("svgTempSoil").textContent = `${Number(d.temp ?? 0).toFixed(1)}°C · ${Number(d.soil ?? 0).toFixed(0)}%`;
+      $("svgLuxTxt").textContent = `${d.lux ?? "--"} lux`;
+    }
+  }
+
+  function renderModeButtons() {
+    $("segAuto").className = stateAuto ? "seg-btn active" : "seg-btn";
+    $("segManual").className = !stateAuto ? "seg-btn active-amber" : "seg-btn";
+  }
+
+  function renderDeviceTile(tile, isOn) {
+    tile.dataset.on = isOn ? "1" : "0";
+    tile.classList.toggle("is-on", isOn);
+    tile.querySelector(".switch").classList.toggle("on", isOn);
+    tile.querySelector(".dev-state").textContent = isOn ? "ĐANG BẬT" : "ĐANG TẮT";
+  }
+
+  async function sendCmd(body, message) {
+    try {
+      const r = await fetch("/api/farm/cmd", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (!r.ok) throw new Error("Gửi lệnh thất bại");
+      if (message) toast(message, "ok");
+      setTimeout(loadStatus, 400);
+    } catch (e) {
+      toast(e.message || "Lỗi kết nối server", "err");
+    }
+  }
+
+  async function loadStatus() {
+    try {
+      const res = await fetch("/api/farm/status").then(r => r.json());
+
+      // MQTT status
+      const online = !!res.mqttConnected;
+      $("mqttPill").className = online ? "pill online" : "pill offline";
+      $("mqttPill").querySelector(".dot").className = online ? "dot pulse" : "dot";
+      $("mqttText").textContent = online ? "Server & MQTT Online" : "MQTT Offline";
+      $("sideMqttDot").style.color = online ? "var(--lime)" : "var(--coral)";
+      $("sideMqttDot").className = online ? "dot pulse" : "dot";
+
+      // Alerts
+      const alerts = Array.isArray(res.alerts) ? res.alerts : [];
+      $("alertCount").textContent = alerts.length;
+      $("alertCount").className = alerts.length ? "pill amber mono" : "pill mono";
+      if (alerts.length) {
+        $("alerts").innerHTML = alerts.slice(0, 6).map(a => `
+          <div class="alert-item">
+            <span class="alert-time">[${escapeHtml(a.time)}]</span>
+            <span>${escapeHtml(a.msg)}</span>
+          </div>
+        `).join("");
+      } else {
+        $("alerts").innerHTML = `
+          <div class="alert-empty">
+            <span class="dot" style="color:var(--lime)"></span>
+            <span>Chưa có cảnh báo — hệ thống ổn định</span>
+          </div>`;
+      }
+
+      const d = res.latest;
+      if (!d) return;
+
+      if (d.updatedAt) $("lastSync").textContent = d.updatedAt;
+
+      const temp = Number(d.temp ?? 0);
+      const hum = Number(d.hum ?? 0);
+      const soil = Number(d.soil ?? 0);
+      const lux = Number(d.lux ?? 0);
+      const water = Number(d.water ?? 0);
+
+      $("temp").textContent = temp.toFixed(1);
+      $("hum").textContent = hum.toFixed(0);
+      $("soil").textContent = soil.toFixed(0);
+      $("lux").textContent = Math.round(lux).toLocaleString("vi-VN");
+      $("water").textContent = water.toFixed(0);
+
+      $("barTemp").style.width = Math.max(0, Math.min(100, (temp / 50) * 100)) + "%";
+      $("barHum").style.width = Math.max(0, Math.min(100, hum)) + "%";
+      $("barSoil").style.width = Math.max(0, Math.min(100, soil)) + "%";
+      $("barLux").style.width = Math.max(0, Math.min(100, (lux / 2000) * 100)) + "%";
+      $("barWater").style.width = Math.max(0, Math.min(100, water)) + "%";
+
+      // Contextual warnings
+      const tempMax = Number($("inTemp").value) || 34;
+      const soilMin = Number($("inSoil").value) || 35;
+      $("cardTemp").classList.toggle("danger", temp > tempMax);
+      $("cardSoil").classList.toggle("warn", soil < soilMin);
+      $("cardWater").classList.toggle("danger", water < 20);
+      $("footHum").textContent = hum < 45 ? "Khô" : hum > 80 ? "Ẩm cao" : "Ổn định";
+      $("footLux").textContent = lux < 300 ? "Thiếu sáng" : lux > 1200 ? "Nắng gắt" : "Tối ưu";
+      $("footWater").textContent = water < 20 ? "Sắp cạn!" : water < 45 ? "Trung bình" : "Đủ nước";
+
+      stateAuto = !!d.autoMode;
+      renderModeButtons();
+
+      const dev = d.dev || {};
+      lastDevState = { pump: !!dev.pump, mist: !!dev.mist, fan: !!dev.fan, light: !!dev.light };
+      document.querySelectorAll(".dev-tile[data-dev]").forEach(tile => {
+        renderDeviceTile(tile, !!dev[tile.dataset.dev]);
+      });
+
+      updateTopology(d);
+    } catch {
+      $("mqttPill").className = "pill offline";
+      $("mqttText").textContent = "Mất kết nối Server";
+    }
+  }
+
+  async function loadHistory() {
+    try {
+      const list = await fetch("/api/farm/history").then(r => r.json());
+      $("histCount").textContent = list.length;
+      $("chartEmpty").classList.toggle("hide", list.length > 0);
+      const recent = list.slice(-25);
+      chart.data.labels = recent.map(x => x.time);
+      chart.data.datasets[0].data = recent.map(x => x.temp);
+      chart.data.datasets[1].data = recent.map(x => x.soil);
+      chart.data.datasets[2].data = recent.map(x => x.water);
+      chart.data.datasets[3].data = recent.map(x => x.hum);
+      chart.update();
+    } catch {}
+  }
+
+  // Device clicks
+  const devLabels = { pump: "Máy bơm tưới", mist: "Phun sương", fan: "Quạt thông gió", light: "Đèn quang hợp" };
+  document.querySelectorAll(".dev-tile[data-dev]").forEach(tile => {
+    const toggle = () => {
+      const dev = tile.dataset.dev;
+      const next = tile.dataset.on !== "1";
+      renderDeviceTile(tile, next);
+      lastDevState[dev] = next;
+      updateTopology(null);
+      sendCmd({ dev, state: next }, `${next ? "Đã bật" : "Đã tắt"} ${devLabels[dev]}`);
+    };
+    tile.addEventListener("click", toggle);
+    tile.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+  });
+
+  $("segAuto").addEventListener("click", () => {
+    if (stateAuto) return;
+    stateAuto = true;
+    renderModeButtons();
+    updateTopology(null);
+    sendCmd({ autoMode: true }, "Đã chuyển sang chế độ TỰ ĐỘNG (AUTO)");
+  });
+
+  $("segManual").addEventListener("click", () => {
+    if (!stateAuto) return;
+    stateAuto = false;
+    renderModeButtons();
+    updateTopology(null);
+    sendCmd({ autoMode: false }, "Đã chuyển sang chế độ THỦ CÔNG (MANUAL)");
+  });
+
+  $("btnSave").addEventListener("click", () => {
+    const soilMin = Number($("inSoil").value);
+    const tempMax = Number($("inTemp").value);
+    syncThresholdsUI();
+    sendCmd({ cfg: { soilMin, tempMax } }, `Đã lưu ngưỡng: Ẩm đất < ${soilMin}%, Nhiệt > ${tempMax}°C`);
+  });
+
+  syncThresholdsUI();
+  loadStatus();
+  loadHistory();
+  setInterval(loadStatus, 2000);
+  setInterval(loadHistory, 10000);
+</script>
+</body>
+</html>

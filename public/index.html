@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TKHTN IoT Command Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .hero-banner {
+      position: relative;
+      background:
+        radial-gradient(520px 220px at 90% 10%, rgba(198, 255, 61, 0.12), transparent 65%),
+        var(--panel);
+      border: 1px solid var(--line-strong);
+      border-radius: 20px;
+      padding: 28px 30px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .hero-title {
+      margin: 8px 0 10px;
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .hero-desc {
+      margin: 0;
+      max-width: 640px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .module-card {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      text-decoration: none;
+      color: var(--text);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .module-card:hover {
+      border-color: var(--lime-border);
+      transform: translateY(-2px);
+    }
+
+    .module-card:hover .module-arrow {
+      transform: translateX(4px);
+      color: var(--lime);
+    }
+
+    .module-arrow {
+      transition: transform 0.2s var(--ease), color 0.2s var(--ease);
+      color: var(--muted);
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .mini-stat {
+      background: var(--raised);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 10px 12px;
+    }
+
+    .mini-stat-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .mini-stat-val {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 760px) {
+      .hero-title { font-size: 24px; }
+      .hero-banner { padding: 20px; }
+      .spec-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="/">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="19" height="19">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">TKHTN IoT</div>
+        <div class="brand-sub">Telemetry Suite</div>
+      </div>
+    </a>
+
+    <div>
+      <div class="nav-group-label">Hệ thống</div>
+      <nav class="nav-list">
+        <a class="nav-item active" href="/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          Tổng quan
+        </a>
+        <a class="nav-item" href="/farm.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+          Smart Farm
+          <span class="nav-badge">3.1</span>
+        </a>
+        <a class="nav-item" href="/led.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="12" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><path d="M6 11h.01M10 11h.01M14 11h.01M18 11h.01"/></svg>
+          LED Quảng cáo
+          <span class="nav-badge">3.2</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="broker-card">
+        <div class="broker-row">
+          <span class="mono" style="font-size:11px;color:var(--muted)">MQTT BROKER</span>
+          <span id="sideMqttDot" class="dot" style="color:var(--faint)"></span>
+        </div>
+        <div class="broker-host">broker.hivemq.com:1883</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <div class="container">
+      <section class="hero-banner reveal">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div class="page-eyebrow" style="margin:0">
+            <span>HVKTMM LAB 3</span>
+            <span>•</span>
+            <span>EXPRESS + MQTT + JWT</span>
+          </div>
+          <div id="mqttPill" class="pill">
+            <span class="dot"></span>
+            <span id="mqttText">Đang kiểm tra MQTT...</span>
+          </div>
+        </div>
+        <h1 class="hero-title">Trung tâm Điều khiển &amp; Giám sát IoT</h1>
+        <p class="hero-desc">
+          Giao diện điều phối thời gian thực cho hệ thống Nông trại Thông minh và Biển quảng cáo Đèn LED thông qua MQTT Broker.
+        </p>
+      </section>
+
+      <section class="grid-12" style="margin-bottom:18px">
+        <!-- Module 3.1 -->
+        <a class="card module-card col-6 reveal d1" href="/farm.html">
+          <div class="card-head" style="margin-bottom:0">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="icon-tile" style="width:42px;height:42px;color:var(--lime);border-color:var(--lime-border);background:var(--lime-glow)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+              </div>
+              <div>
+                <div class="mono" style="font-size:10.5px;color:var(--lime)">BÀI 3.1 · TELEMETRY &amp; SCADA</div>
+                <h2 class="card-title" style="font-size:18px;margin-top:2px">Nông trại Thông minh</h2>
+              </div>
+            </div>
+            <svg class="module-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </div>
+
+          <p style="margin:0;color:var(--muted);font-size:13px">
+            Giám sát 5 cảm biến môi trường, sơ đồ SCADA vận hành trực tiếp, điều khiển 4 cơ cấu chấp hành và cấu hình ngưỡng AUTO/MANUAL.
+          </p>
+
+          <div class="mini-stats">
+            <div class="mini-stat">
+              <div class="mini-stat-label">Nhiệt độ</div>
+              <div id="mTemp" class="mini-stat-val num" style="color:var(--coral)">--°C</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-label">Độ ẩm đất</div>
+              <div id="mSoil" class="mini-stat-val num" style="color:var(--lime)">--%</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-label">Mực nước</div>
+              <div id="mWater" class="mini-stat-val num" style="color:var(--cobalt)">--%</div>
+            </div>
+          </div>
+        </a>
+
+        <!-- Module 3.2 -->
+        <a class="card module-card col-6 reveal d2" href="/led.html">
+          <div class="card-head" style="margin-bottom:0">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="icon-tile" style="width:42px;height:42px;color:var(--amber);border-color:rgba(255,181,71,0.35);background:var(--amber-glow)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px"><rect x="2" y="5" width="20" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+              </div>
+              <div>
+                <div class="mono" style="font-size:10.5px;color:var(--amber)">BÀI 3.2 · LED SIGNAGE STUDIO</div>
+                <h2 class="card-title" style="font-size:18px;margin-top:2px">Quản lý Đèn LED Quảng cáo</h2>
+              </div>
+            </div>
+            <svg class="module-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </div>
+
+          <p style="margin:0;color:var(--muted);font-size:13px">
+            Xác thực JWT phân quyền theo từng biển LED, xem trước mô phỏng ma trận chấm thời gian thực, chỉnh hiệu ứng, độ sáng và quản lý user.
+          </p>
+
+          <div class="mini-stats">
+            <div class="mini-stat">
+              <div class="mini-stat-label">Biển kết nối</div>
+              <div class="mini-stat-val num">LED_01/02</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-label">Hiệu ứng</div>
+              <div class="mini-stat-val num" style="color:var(--amber)">4 Modes</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-label">Bảo mật</div>
+              <div class="mini-stat-val num" style="color:var(--emerald)">JWT RBAC</div>
+            </div>
+          </div>
+        </a>
+      </section>
+
+      <section class="spec-grid reveal d3">
+        <div class="card" style="padding:16px">
+          <div class="mono" style="font-size:10.5px;color:var(--faint)">FARM MQTT TOPIC</div>
+          <div class="mono" style="font-size:12.5px;color:var(--text);margin-top:5px">tkhtnhung/manh/lab3_smartfarm/#</div>
+        </div>
+        <div class="card" style="padding:16px">
+          <div class="mono" style="font-size:10.5px;color:var(--faint)">LED MQTT TOPIC</div>
+          <div class="mono" style="font-size:12.5px;color:var(--text);margin-top:5px">tkhtnhung/manh/lab3_ledads/#</div>
+        </div>
+        <div class="card" style="padding:16px">
+          <div class="mono" style="font-size:10.5px;color:var(--faint)">DATA PERSISTENCE</div>
+          <div class="mono" style="font-size:12.5px;color:var(--text);margin-top:5px">data.json (Users &amp; 100-pt History)</div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<nav class="mobile-nav" aria-label="Điều hướng">
+  <a class="active" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    Tổng quan
+  </a>
+  <a href="/farm.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/></svg>
+    Smart Farm
+  </a>
+  <a href="/led.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+    LED Ads
+  </a>
+</nav>
+
+<script>
+  async function loadSummary() {
+    try {
+      const res = await fetch("/api/farm/status").then(r => r.json());
+      const online = !!res.mqttConnected;
+      const pill = document.getElementById("mqttPill");
+      pill.className = online ? "pill online" : "pill offline";
+      pill.querySelector(".dot").className = online ? "dot pulse" : "dot";
+      document.getElementById("mqttText").textContent = online ? "Server & MQTT Online" : "MQTT Offline";
+      const sideDot = document.getElementById("sideMqttDot");
+      sideDot.style.color = online ? "var(--lime)" : "var(--coral)";
+      sideDot.className = online ? "dot pulse" : "dot";
+
+      if (res.latest) {
+        document.getElementById("mTemp").textContent = Number(res.latest.temp ?? 0).toFixed(1) + "°C";
+        document.getElementById("mSoil").textContent = Number(res.latest.soil ?? 0).toFixed(0) + "%";
+        document.getElementById("mWater").textContent = Number(res.latest.water ?? 0).toFixed(0) + "%";
+      }
+    } catch {}
+  }
+  loadSummary();
+  setInterval(loadSummary, 3000);
+</script>
+</body>
+</html>
