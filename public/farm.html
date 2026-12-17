@@ -468,12 +468,12 @@
   <main class="main-area">
     <div class="container">
       <!-- Header -->
-      <header class="page-header reveal">
+      <header class="page-header reveal"> 
         <div>
           <div class="page-eyebrow">
             <span>BÀI 3.1</span>
             <span>•</span>
-            <span>tkhtnhung/manh/lab3_smartfarm</span>
+            <span>tkhtnhung/thieu/lab3_smartfarm</span>
           </div>
           <h1 class="page-title">Nông trại Thông minh</h1>
         </div>
@@ -825,6 +825,7 @@
   const $ = id => document.getElementById(id);
   let stateAuto = true;
   let lastDevState = { pump: false, mist: false, fan: false, light: false };
+  let thresholdsSyncedOnce = false;
 
   function toast(msg, type = "ok") {
     const el = document.createElement("div");
@@ -980,7 +981,7 @@
       });
       if (!r.ok) throw new Error("Gửi lệnh thất bại");
       if (message) toast(message, "ok");
-      setTimeout(loadStatus, 400);
+      setTimeout(loadStatus, 1200);
     } catch (e) {
       toast(e.message || "Lỗi kết nối server", "err");
     }
@@ -1040,6 +1041,22 @@
       $("barLux").style.width = Math.max(0, Math.min(100, (lux / 2000) * 100)) + "%";
       $("barWater").style.width = Math.max(0, Math.min(100, water)) + "%";
 
+      // Đồng bộ ngưỡng từ ESP32 khi mới mở trang (tránh ghi đè khi người dùng đang kéo/nhập)
+      const activeId = document.activeElement?.id || "";
+      const editingCfg = ["inSoil", "rngSoil", "inTemp", "rngTemp"].includes(activeId);
+      if (!thresholdsSyncedOnce && !editingCfg) {
+        if (Number.isFinite(Number(d.soilMin))) {
+          $("inSoil").value = Math.round(Number(d.soilMin));
+          $("rngSoil").value = Math.round(Number(d.soilMin));
+        }
+        if (Number.isFinite(Number(d.tempMax))) {
+          $("inTemp").value = Math.round(Number(d.tempMax));
+          $("rngTemp").value = Math.round(Number(d.tempMax));
+        }
+        syncThresholdsUI();
+        thresholdsSyncedOnce = true;
+      }
+
       // Contextual warnings
       const tempMax = Number($("inTemp").value) || 34;
       const soilMin = Number($("inSoil").value) || 35;
@@ -1089,6 +1106,8 @@
       const next = tile.dataset.on !== "1";
       renderDeviceTile(tile, next);
       lastDevState[dev] = next;
+      stateAuto = false;
+      renderModeButtons();
       updateTopology(null);
       sendCmd({ dev, state: next }, `${next ? "Đã bật" : "Đã tắt"} ${devLabels[dev]}`);
     };

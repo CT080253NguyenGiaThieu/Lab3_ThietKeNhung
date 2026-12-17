@@ -513,7 +513,7 @@
             <div class="page-eyebrow">
               <span>BÀI 3.2</span>
               <span>•</span>
-              <span>tkhtnhung/manh/lab3_ledads</span>
+              <span>tkhtnhung/thieu/lab3_ledads</span>
             </div>
             <h1 class="page-title">LED Signage Studio</h1>
           </div>
@@ -883,15 +883,23 @@
     }
   }
 
+  function scheduleSync(delayMs = 1800) {
+    setTimeout(() => {
+      if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+      loadBoards(false);
+    }, delayMs);
+  }
+
   async function togglePower(boardId, power) {
     try {
-      await api("/api/led/cmd", { method: "POST", body: JSON.stringify({ boardId, power }) });
       if (boardStateMap[boardId]) boardStateMap[boardId].power = power;
       renderBoards(boardStateMap);
+      await api("/api/led/cmd", { method: "POST", body: JSON.stringify({ boardId, power }) });
       toast(`${power ? "Đã bật" : "Đã tắt"} biển ${boardId}`, "ok");
-      setTimeout(() => loadBoards(false), 600);
+      scheduleSync(1800);
     } catch (e) {
       toast(e.message, "err");
+      loadBoards(false);
     }
   }
 
@@ -902,16 +910,17 @@
     const speed = Number($(`sp_${boardId}`).value);
 
     try {
+      boardStateMap[boardId] = { power: true, text, effect, brightness, speed };
+      renderBoards(boardStateMap);
       await api("/api/led/cmd", {
         method: "POST",
         body: JSON.stringify({ boardId, text, power: true, effect, brightness, speed })
       });
-      boardStateMap[boardId] = { power: true, text, effect, brightness, speed };
-      renderBoards(boardStateMap);
       toast(`Đã gửi "${text}" lên ${boardId}`, "ok");
-      setTimeout(() => loadBoards(false), 700);
+      scheduleSync(1800);
     } catch (e) {
       toast(e.message, "err");
+      loadBoards(false);
     }
   }
 

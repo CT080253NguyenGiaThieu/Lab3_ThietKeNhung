@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "author": "Smart LED Ad Board - Wokwi",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 40, "left": 0, "attrs": {} },
+    { "type": "wokwi-text", "id": "t1", "top": -150, "left": 200, "attrs": { "text": "BIEN QUANG CAO 1 (LED_01)" } },
+    { "type": "wokwi-max7219-matrix", "id": "mat1", "top": -120, "left": 200, "attrs": { "chain": "4" } },
+    { "type": "wokwi-text", "id": "t2", "top": 40, "left": 200, "attrs": { "text": "BIEN QUANG CAO 2 (LED_02)" } },
+    { "type": "wokwi-max7219-matrix", "id": "mat2", "top": 70, "left": 200, "attrs": { "chain": "4" } }
+  ],
+  "connections": [
+    [ "mat1:VCC", "esp:5V", "red", [] ],
+    [ "mat1:GND", "esp:GND.1", "black", [] ],
+    [ "mat1:DIN", "esp:23", "green", [] ],
+    [ "mat1:CS",  "esp:5",  "blue", [] ],
+    [ "mat1:CLK", "esp:18", "yellow", [] ],
+
+    [ "mat2:VCC", "esp:5V", "red", [] ],
+    [ "mat2:GND", "esp:GND.2", "black", [] ],
+    [ "mat2:DIN", "esp:13", "orange", [] ],
+    [ "mat2:CS",  "esp:15", "purple", [] ],
+    [ "mat2:CLK", "esp:14", "cyan", [] ]
+  ],
+  "dependencies": {}
+}

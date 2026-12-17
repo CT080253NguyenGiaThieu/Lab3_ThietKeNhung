@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "author": "Smart Farm - Wokwi",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-dht22", "id": "dht1", "top": -150, "left": -350, "attrs": { "temperature": "31.5", "humidity": "55" } },
+    { "type": "wokwi-potentiometer", "id": "soilPot", "top": -140, "left": -240, "attrs": { "label": "Do am dat" } },
+    { "type": "wokwi-photoresistor-sensor", "id": "ldr1", "top": 20, "left": -350, "attrs": {} },
+    { "type": "wokwi-hc-sr04", "id": "sonar", "top": 150, "left": -350, "attrs": { "distance": "60" } },
+    { "type": "wokwi-lcd2004", "id": "lcd1", "top": -260, "left": 140, "attrs": { "pins": "i2c" } },
+    { "type": "wokwi-buzzer", "id": "bz1", "top": -100, "left": 250, "attrs": { "volume": "0.1" } },
+
+    { "type": "wokwi-relay-module", "id": "rlPump", "top": 0, "left": 240, "attrs": {} },
+    { "type": "wokwi-led", "id": "ledPump", "top": -20, "left": 410, "attrs": { "color": "blue", "label": "Bom tuoi" } },
+    { "type": "wokwi-resistor", "id": "rPump", "top": 20, "left": 450, "rotate": 90, "attrs": { "value": "220" } },
+
+    { "type": "wokwi-relay-module", "id": "rlMist", "top": 80, "left": 240, "attrs": {} },
+    { "type": "wokwi-led", "id": "ledMist", "top": 60, "left": 410, "attrs": { "color": "cyan", "label": "Phun suong" } },
+    { "type": "wokwi-resistor", "id": "rMist", "top": 100, "left": 450, "rotate": 90, "attrs": { "value": "220" } },
+
+    { "type": "wokwi-relay-module", "id": "rlFan", "top": 160, "left": 240, "attrs": {} },
+    { "type": "wokwi-led", "id": "ledFan", "top": 140, "left": 410, "attrs": { "color": "green", "label": "Quat gio" } },
+    { "type": "wokwi-resistor", "id": "rFan", "top": 180, "left": 450, "rotate": 90, "attrs": { "value": "220" } },
+
+    { "type": "wokwi-relay-module", "id": "rlLight", "top": 240, "left": 240, "attrs": {} },
+    { "type": "wokwi-led", "id": "ledLight", "top": 220, "left": 410, "attrs": { "color": "yellow", "label": "Den quang hop" } },
+    { "type": "wokwi-resistor", "id": "rLight", "top": 260, "left": 450, "rotate": 90, "attrs": { "value": "220" } }
+  ],
+  "connections": [
+    [ "dht1:VCC", "esp:3V3", "red", [] ], [ "dht1:GND", "esp:GND.1", "black", [] ], [ "dht1:SDA", "esp:15", "green", [] ],
+    [ "soilPot:VCC", "esp:3V3", "red", [] ], [ "soilPot:GND", "esp:GND.1", "black", [] ], [ "soilPot:SIG", "esp:34", "orange", [] ],
+    [ "ldr1:VCC", "esp:3V3", "red", [] ], [ "ldr1:GND", "esp:GND.1", "black", [] ], [ "ldr1:AO", "esp:32", "gold", [] ],
+    [ "sonar:VCC", "esp:5V", "red", [] ], [ "sonar:GND", "esp:GND.1", "black", [] ], [ "sonar:TRIG", "esp:5", "blue", [] ], [ "sonar:ECHO", "esp:18", "cyan", [] ],
+    [ "lcd1:VCC", "esp:5V", "red", [] ], [ "lcd1:GND", "esp:GND.2", "black", [] ], [ "lcd1:SDA", "esp:21", "blue", [] ], [ "lcd1:SCL", "esp:22", "purple", [] ],
+    [ "bz1:2", "esp:14", "orange", [] ], [ "bz1:1", "esp:GND.2", "black", [] ],
+
+    [ "rlPump:VCC", "esp:5V", "red", [] ], [ "rlPump:GND", "esp:GND.2", "black", [] ], [ "rlPump:IN", "esp:23", "green", [] ],
+    [ "rlPump:COM", "esp:3V3", "red", [] ], [ "rlPump:NO", "ledPump:A", "orange", [] ], [ "ledPump:C", "rPump:1", "black", [] ], [ "rPump:2", "esp:GND.2", "black", [] ],
+
+    [ "rlMist:VCC", "esp:5V", "red", [] ], [ "rlMist:GND", "esp:GND.2", "black", [] ], [ "rlMist:IN", "esp:19", "green", [] ],
+    [ "rlMist:COM", "esp:3V3", "red", [] ], [ "rlMist:NO", "ledMist:A", "orange", [] ], [ "ledMist:C", "rMist:1", "black", [] ], [ "rMist:2", "esp:GND.2", "black", [] ],
+
+    [ "rlFan:VCC", "esp:5V", "red", [] ], [ "rlFan:GND", "esp:GND.2", "black", [] ], [ "rlFan:IN", "esp:26", "green", [] ],
+    [ "rlFan:COM", "esp:3V3", "red", [] ], [ "rlFan:NO", "ledFan:A", "orange", [] ], [ "ledFan:C", "rFan:1", "black", [] ], [ "rFan:2", "esp:GND.2", "black", [] ],
+
+    [ "rlLight:VCC", "esp:5V", "red", [] ], [ "rlLight:GND", "esp:GND.2", "black", [] ], [ "rlLight:IN", "esp:25", "green", [] ],
+    [ "rlLight:COM", "esp:3V3", "red", [] ], [ "rlLight:NO", "ledLight:A", "orange", [] ], [ "ledLight:C", "rLight:1", "black", [] ], [ "rLight:2", "esp:GND.2", "black", [] ]
+  ],
+  "dependencies": {}
+}
